@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta property="og:title" content="수림교회 새벽예배">
+<meta property="og:description" content="누르면 오늘 방송으로 연결됩니다">
+<title>수림교회 새벽예배</title>
+<style>
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:linear-gradient(#1d3246,#51708a 60%,#e3b27e);color:#fff;font-family:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;text-align:center;word-break:keep-all}
+main{padding:24px;max-width:26rem}
+h1{font-size:1.9rem;margin:0 0 .6rem}
+p{font-size:1.25rem;line-height:1.6;margin:0 0 1.6rem}
+a{display:block;padding:1.1rem;border-radius:12px;font-size:1.3rem;font-weight:700;text-decoration:none;background:#fff;color:#1d3246}
+a.old{background:rgba(20,35,50,.55);color:#fff;font-size:1.1rem;font-weight:400}
+a[hidden]{display:none}
+</style>
+</head>
+<body>
+<main>
+<h1>수림교회 새벽예배</h1>
+<p id="msg">방송을 찾고 있습니다…</p>
+<a id="go" hidden></a>
+</main>
+<script>
+var msg = document.getElementById('msg'), go = document.getElementById('go'), moved = false;
+function today() { return new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10); } // 한국 날짜
+function check() {
+  if (moved) return;
+  fetch('live.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) {
+    var ok = /^[\w-]{6,20}$/.test(d.videoId || '');
+    var url = 'https://www.youtube.com/watch?v=' + d.videoId;
+    go.hidden = !ok;
+    if (ok) go.href = url;
+    if (ok && d.date === today()) {
+      moved = true;
+      msg.textContent = '오늘 방송으로 이동합니다.';
+      go.className = ''; go.textContent = '방송 보기';
+      location.href = url;
+    } else {
+      msg.textContent = '지금은 방송 시간이 아닙니다. 새벽예배가 준비되면 자동으로 연결됩니다.';
+      go.className = 'old'; go.textContent = '지난 예배 다시 보기';
+    }
+  }).catch(function () { msg.textContent = '연결이 잠시 끊겼습니다. 다시 확인하고 있습니다.'; });
+}
+check();
+setInterval(check, 20000);
+</script>
+</body>
+</html>
